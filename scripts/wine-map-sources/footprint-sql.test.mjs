@@ -209,7 +209,10 @@ test("a stamp must carry the run's own params for its rung (review 2026-10-05)",
   assertStampParams({ rung: "full", params: reordered }, PARAMS);
   assertStampParams({ rung: "close-only", params: { ...PARAMS, arm_m: 0 } }, PARAMS);
   // a live function on Migration A ran its built-in pre-water params
-  const { water_reach_m: _a, coast_reach_m: _b, coast_band_m: _c, ...preWater } = PARAMS;
+  const preWater = { ...PARAMS };
+  delete preWater.water_reach_m;
+  delete preWater.coast_reach_m;
+  delete preWater.coast_band_m;
   assert.throws(() => assertStampParams({ rung: "full", params: preWater }, PARAMS, "porto-ercole"),
     /stamp of porto-ercole: params differ from the run's \(rung full\) on coast_band_m, coast_reach_m, water_reach_m/);
   assert.throws(() => assertStampParams({ rung: "full", params: { ...PARAMS, crumb_max_m2: 5000 } }, PARAMS), /on crumb_max_m2/);
@@ -224,7 +227,8 @@ test("params missing a key are refused, never read as NULL (review 2026-10-05)",
   assert.match(CORE_SQL, /'wine_footprint_clean_core: params lack ' \|\| array_to_string/);
   assert.match(STEP_SOURCES.wrapper, /if not \(v_params \?& array\['gap_m', [^\]]*'coast_band_m', 'grow_max', 'shrink_max'\]\) then\n {4}raise exception 'wine_footprint_clean: p_params lacks a key of %'/);
   assert.deepEqual(missingParams(PARAMS), []);
-  const { water_reach_m: _w, ...review4Params } = PARAMS;
+  const review4Params = { ...PARAMS };
+  delete review4Params.water_reach_m;
   assert.deepEqual(missingParams(review4Params), ["water_reach_m"]);
 });
 
@@ -658,7 +662,8 @@ test("review fixes against live shapes (read-only, FOOTPRINT_DB=1)", { skip: !DB
 
     await t.test("review 2026-10-05: params without a water key are refused, not read as NULL", async () => {
       const raw = (await c.query("select encode(st_asewkb(st_multi(st_expand(st_setsrid(st_point(2.5, 56.5), 4326), 0.001))), 'hex') h")).rows[0].h;
-      const { water_reach_m: _w, ...review4Params } = PARAMS;
+      const review4Params = { ...PARAMS };
+      delete review4Params.water_reach_m;
       await c.query("savepoint nokey");
       await assert.rejects(c.query(CORE_SQL, [raw, null, null, null, JSON.stringify(review4Params), null, null]),
         (e) => e.code === "22P02" && /params lack water_reach_m/.test(e.message), "the core");
