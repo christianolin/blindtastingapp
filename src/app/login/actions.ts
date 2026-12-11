@@ -3,8 +3,13 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { resetEmail, resetRedirectTo, signInNext } from "@/lib/auth/login-copy";
+import { NOT_CONFIRMED_LINE, isEmailNotConfirmed } from "@/lib/auth/signup-resend";
 
-export type AuthFormState = { error: string } | null;
+// `unconfirmedEmail` is set only for Supabase's "Email not confirmed" (which
+// Supabase returns only after the password checked out, so it tells the
+// caller nothing they didn't prove) and feeds the form's "Resend it" from
+// action state — never a URL.
+export type AuthFormState = { error: string; unconfirmedEmail?: string } | null;
 
 export async function signIn(
   _prevState: AuthFormState,
@@ -24,6 +29,9 @@ export async function signIn(
   });
 
   if (error) {
+    if (isEmailNotConfirmed(error)) {
+      return { error: NOT_CONFIRMED_LINE, unconfirmedEmail: email.trim() };
+    }
     return { error: error.message };
   }
 

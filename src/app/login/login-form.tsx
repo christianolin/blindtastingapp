@@ -8,6 +8,8 @@ import { Label } from "@/components/ui/label";
 import { WineGlassLoader } from "@/components/wine-glass-loader";
 import { FORGOT_PASSWORD_PATH } from "@/lib/auth/paths";
 import { FORGOT_PASSWORD_LINK, LINK_FAILED_LINE, SEND_A_NEW_ONE } from "@/lib/auth/login-copy";
+import { ResendEmailButton } from "@/components/auth/resend-email-button";
+import { DIDNT_GET_IT, RESENT_LOGIN_LINE } from "@/lib/auth/signup-resend";
 import { signIn, type AuthFormState } from "./actions";
 
 const LINK_CLASS =
@@ -72,6 +74,16 @@ export function LoginForm({
       </div>
       {state?.error ? (
         <p className="text-sm text-destructive">{state.error}</p>
+      ) : null}
+      {state?.unconfirmedEmail ? (
+        <ResendEmailButton
+          key={state.unconfirmedEmail}
+          email={state.unconfirmedEmail}
+          next={next}
+          sentAt={null}
+          sentLine={RESENT_LOGIN_LINE}
+          idleLabel={DIDNT_GET_IT}
+        />
       ) : null}
       <Button type="submit" disabled={pending} className="max-md:min-h-11">
         {pending ? (
