@@ -109,7 +109,7 @@ export function resendEmail(raw: unknown): string {
 export const CHECK_INBOX_TITLE = "Check your inbox";
 export const CHECK_INBOX_SENT_TO = "We sent a confirmation link to";
 export const CHECK_INBOX_SPAM = "Check your inbox — and your spam or Promotions folder.";
-export const CHECK_INBOX_VALID = "The link is valid for 1 hour. If it has expired, use Resend email.";
+export const CHECK_INBOX_VALID = "The link is valid for 24 hours. If it has expired, use Resend email.";
 export const SENT_AGAIN_LINE = "Sent again. It can take a minute or two to arrive.";
 export const WRONG_ADDRESS = "Wrong address?";
 export const SIGN_UP_AGAIN = "Sign up again";
